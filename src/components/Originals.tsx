@@ -1,5 +1,5 @@
-import React from 'react';
 import { Box, Typography, Container, Button } from '@mui/material';
+import { useNavigate } from 'react-router';
 import { Play } from 'lucide-react';
 import type { Movie } from '../types';
 
@@ -8,6 +8,7 @@ interface OriginalsProps {
 }
 
 const Originals: React.FC<OriginalsProps> = ({ movie }) => {
+    const navigate = useNavigate();
     const imageUrl = movie?.posterUrl || movie?.poster || movie?.image || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&q=80&w=2025";
     const title = movie?.title || "The Last Ronin";
     const desc = (movie as any)?.description || "A masterless samurai wanders the desolate lands of post-apocalyptic Japan, seeking redemption for a past he can't outrun. An ODI Original cinematic masterpiece.";
@@ -52,12 +53,14 @@ const Originals: React.FC<OriginalsProps> = ({ movie }) => {
                             <Button
                                 variant="contained"
                                 startIcon={<Play size={20} fill="#FFFFFF" />}
+                                onClick={() => movie?.id && navigate(`/movie/${movie.id}`)}
                                 sx={{ px: 4 }}
                             >
                                 Watch Original Now
                             </Button>
                             <Button
                                 variant="outlined"
+                                onClick={() => movie?.id && navigate(`/movie/${movie.id}`)}
                                 sx={{ px: 4, color: '#FFFFFF', borderColor: 'rgba(255, 255, 255, 0.5)', '&:hover': { borderColor: '#FFFFFF', backgroundColor: 'rgba(255, 255, 255, 0.1)' } }}
                             >
                                 View More Details

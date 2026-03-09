@@ -110,3 +110,32 @@ export const TrialSignupSkeleton = () => (
         </Grid>
     </Container>
 );
+export const CastSkeleton = () => (
+    <Box sx={{ display: 'flex', overflow: 'hidden', gap: 2, py: 2 }}>
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+            <Box key={i} sx={{ minWidth: 120, textAlign: 'center' }}>
+                <Skeleton variant="circular" width={100} height={100} sx={{ ...skeletonSx, mx: 'auto', mb: 1 }} />
+                <Skeleton width="80%" sx={{ ...skeletonSx, mx: 'auto' }} />
+                <Skeleton width="60%" sx={{ ...skeletonSx, mx: 'auto', mt: 0.5 }} />
+            </Box>
+        ))}
+    </Box>
+);
+
+export const MovieDetailsSkeleton = () => (
+    <Box sx={{ bgcolor: '#0A0A0A', minHeight: '100vh', pb: 10 }}>
+        <HeroSkeleton />
+        <Container maxWidth="xl" sx={{ mt: -10, position: 'relative', zIndex: 10 }}>
+            <Grid container spacing={4}>
+                <Grid size={{ xs: 12, md: 3 }} sx={{ display: { xs: 'none', md: 'block' } }}>
+                    <Skeleton variant="rectangular" height={400} sx={skeletonSx} />
+                </Grid>
+                <Grid size={{ xs: 12, md: 9 }}>
+                    <Skeleton width="40%" height={40} sx={{ ...skeletonSx, mb: 4 }} />
+                    <CastSkeleton />
+                    <MovieRowSkeleton title="More Like This" />
+                </Grid>
+            </Grid>
+        </Container>
+    </Box>
+);

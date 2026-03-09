@@ -32,7 +32,7 @@ import {
 import gsap from 'gsap';
 
 import { db } from '../firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { fetchTMDB, formatActor, formatMovie, searchTMDB } from '../lib/tmdb';
 import { OnboardingSkeleton } from '../components/Skeletons';
 
@@ -70,6 +70,7 @@ const OnboardingPage: React.FC = () => {
     const email = searchParams.get('email') || '';
     const containerRef = useRef<HTMLDivElement>(null);
     const [loadingMovies, setLoadingMovies] = useState(true);
+    const [pageLoading, setPageLoading] = useState(true);
     const [availableMovies, setAvailableMovies] = useState<any[]>([]);
 
     // State for all answers
@@ -133,6 +134,9 @@ const OnboardingPage: React.FC = () => {
             }
         };
         fetchMovies();
+
+        const timer = setTimeout(() => setPageLoading(false), 10000);
+        return () => clearTimeout(timer);
     }, []);
 
     const updateStepParams = (newStep: number) => {
@@ -159,7 +163,7 @@ const OnboardingPage: React.FC = () => {
                 if (step === 10) updateData.onboardingCompleted = true;
 
                 if (Object.keys(updateData).length > 0) {
-                    await updateDoc(userDoc, updateData);
+                    await setDoc(userDoc, updateData, { merge: true });
                 }
             }
 
@@ -636,7 +640,7 @@ const OnboardingPage: React.FC = () => {
         }
     };
 
-    if (loadingMovies) return <OnboardingSkeleton />;
+    if (loadingMovies || pageLoading) return <OnboardingSkeleton />;
 
     return (
         <Box sx={{

@@ -11,4 +11,18 @@ export interface Movie {
     rating: string;
     isOriginal?: boolean;
     description?: string;
+    duration?: string;
+    trailerUrl?: string;
+    cast?: Cast[];
+    director?: string;
+    studio?: string;
+    releaseDate?: string;
+    languages?: string[];
+}
+
+export interface Cast {
+    id: string | number;
+    name: string;
+    character: string;
+    image: string;
 }

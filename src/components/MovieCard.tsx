@@ -1,5 +1,5 @@
-import React from 'react';
 import { Card, CardMedia, CardContent, Typography, Box, Badge, Button } from '@mui/material';
+import { useNavigate } from 'react-router';
 import { Play, Plus, Star } from 'lucide-react';
 
 import type { Movie } from '../types';
@@ -9,10 +9,12 @@ interface MovieCardProps {
 }
 
 const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
+    const navigate = useNavigate();
     const imageUrl = movie.posterUrl || movie.image || movie.poster;
 
     return (
         <Card
+            onClick={() => navigate(`/movie/${movie.id}`)}
             sx={{
                 position: 'relative',
                 width: { xs: 200, md: 240 },

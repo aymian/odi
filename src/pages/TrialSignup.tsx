@@ -33,8 +33,9 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 
-import { db } from '../firebase';
+import { db, auth } from '../firebase';
 import { setDoc, doc, updateDoc } from 'firebase/firestore';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 const COMPARISON_FEATURES = [
     { feature: 'Max Resolution', starter: '1080p (Full HD)', standard: '1080p (Full HD)', premium: '4K Ultra HD + HDR10+' },
@@ -137,7 +138,7 @@ const TrialSignup: React.FC = () => {
     const steps = ['Welcome', 'Account', 'Plan'];
 
     useEffect(() => {
-        const timer = setTimeout(() => setPageLoading(false), 800);
+        const timer = setTimeout(() => setPageLoading(false), 10000);
         return () => clearTimeout(timer);
     }, []);
 
@@ -170,17 +171,20 @@ const TrialSignup: React.FC = () => {
         setLoading(true);
         try {
             if (activeStep === 1) {
+                // Create user in Firebase Auth
+                await createUserWithEmailAndPassword(auth, email, password);
+
+                // Save additional info to Firestore
                 await setDoc(doc(db, "users", email), {
                     email,
-                    password,
                     plan: selectedPlan,
                     createdAt: new Date().toISOString(),
                     onboardingCompleted: false
                 });
             } else if (activeStep === 2) {
-                await updateDoc(doc(db, "users", email), {
+                await setDoc(doc(db, "users", email), {
                     plan: selectedPlan
-                });
+                }, { merge: true });
             }
 
             const nextStep = activeStep + 1;

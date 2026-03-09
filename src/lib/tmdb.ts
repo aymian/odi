@@ -34,5 +34,10 @@ export const searchTMDB = async (type: 'movie' | 'person', query: string) => {
 export const formatActor = (a: any) => ({
     id: a.id,
     name: a.name,
+    character: a.character,
     image: a.profile_path ? `https://image.tmdb.org/t/p/w185${a.profile_path}` : 'https://via.placeholder.com/185x278?text=No+Image',
 });
+
+export const fetchMovieDetails = async (id: string) => {
+    return fetchTMDB(`/movie/${id}`, { append_to_response: 'credits,videos,similar' });
+};

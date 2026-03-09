@@ -7,6 +7,7 @@ import theme from './theme';
 import HomePage from './pages/HomePage';
 import TrialSignup from './pages/TrialSignup';
 import OnboardingPage from './pages/OnboardingPage';
+import MovieDetailsPage from './pages/MovieDetailsPage';
 
 import type { Movie } from './types';
 import { fetchTMDB, formatMovie } from './lib/tmdb';
@@ -79,6 +80,7 @@ const App: React.FC = () => {
           />
           <Route path="/start-trial" element={<TrialSignup />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/movie/:id" element={<MovieDetailsPage />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
