@@ -26,11 +26,8 @@ import {
     Tablet,
     Search,
     Check,
-    ChevronRight,
     ChevronLeft,
-    Sparkles,
-    Bell,
-    Heart
+    Sparkles
 } from 'lucide-react';
 import gsap from 'gsap';
 
@@ -89,7 +86,7 @@ const OnboardingPage: React.FC = () => {
         recommendations: true,
         originals: true
     });
-    const [dbLoading, setDbLoading] = useState(false);
+
 
     const [actorSearchResults, setActorSearchResults] = useState<any[]>([]);
     const [searchingActors, setSearchingActors] = useState(false);
@@ -145,7 +142,6 @@ const OnboardingPage: React.FC = () => {
     };
 
     const handleNext = async () => {
-        setDbLoading(true);
         try {
             if (email) {
                 const userDoc = doc(db, "users", email);
@@ -186,8 +182,6 @@ const OnboardingPage: React.FC = () => {
             });
         } catch (error) {
             console.error("Error updating onboarding:", error);
-        } finally {
-            setDbLoading(false);
         }
     };
 
@@ -225,12 +219,7 @@ const OnboardingPage: React.FC = () => {
         );
     };
 
-    const addActor = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && actorSearch.trim()) {
-            setFavoriteActors(prev => [...prev, actorSearch.trim()]);
-            setActorSearch('');
-        }
-    };
+
 
     const renderStep = () => {
         switch (step) {

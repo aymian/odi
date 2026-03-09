@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
     Box,
     Container,
@@ -29,15 +29,12 @@ import {
     Sparkles,
     ArrowLeft,
     Smartphone,
-    CheckCircle2,
-    Check,
-    Monitor,
-    Layout
+    CheckCircle2
 } from 'lucide-react';
 import gsap from 'gsap';
 
 import { db } from '../firebase';
-import { collection, addDoc, setDoc, doc, updateDoc } from 'firebase/firestore';
+import { setDoc, doc, updateDoc } from 'firebase/firestore';
 
 const COMPARISON_FEATURES = [
     { feature: 'Max Resolution', starter: '1080p (Full HD)', standard: '1080p (Full HD)', premium: '4K Ultra HD + HDR10+' },
@@ -138,7 +135,7 @@ const TrialSignup: React.FC = () => {
     const [loading, setLoading] = React.useState(false);
 
     const steps = ['Welcome', 'Account', 'Plan'];
-    
+
     useEffect(() => {
         const timer = setTimeout(() => setPageLoading(false), 800);
         return () => clearTimeout(timer);
@@ -342,7 +339,7 @@ const TrialSignup: React.FC = () => {
                         </Typography>
 
                         <Grid container spacing={4} sx={{ mb: 6 }}>
-                            <Grid item xs={12} md={5}>
+                            <Grid size={{ xs: 12, md: 5 }}>
                                 <Stack spacing={2}>
                                     {[
                                         { name: 'Starter', price: '$0', sub: '3 months' },
@@ -375,7 +372,7 @@ const TrialSignup: React.FC = () => {
                                 </Stack>
                             </Grid>
 
-                            <Grid item xs={12} md={7}>
+                            <Grid size={{ xs: 12, md: 7 }}>
                                 <Card sx={{
                                     backgroundColor: '#141414',
                                     border: '1px solid #27272A',
@@ -454,7 +451,7 @@ const TrialSignup: React.FC = () => {
                                 </Card>
                             </Grid>
 
-                            <Grid item xs={12}>
+                            <Grid size={{ xs: 12 }}>
                                 <Box sx={{ mt: 6, mb: 2 }}>
                                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#FFFFFF', mb: 3 }}>
                                         Full Plan Comparison
