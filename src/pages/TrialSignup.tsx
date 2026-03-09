@@ -119,35 +119,47 @@ const PLAN_DETAILS: Record<string, string[]> = {
     ]
 };
 
+import { TrialSignupSkeleton } from '../components/Skeletons';
+
 const TrialSignup: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
     const containerRef = useRef<HTMLDivElement>(null);
+    const [pageLoading, setPageLoading] = React.useState(true);
 
     const activeStep = parseInt(searchParams.get('step') || '0');
     const selectedPlan = searchParams.get('plan') || 'Premium';
     const emailFromUrl = searchParams.get('email') || '';
 
     // Step 2 Form State (local since it's sensitive)
-    const [email, setEmail] = React.useState(emailFromUrl);
+    const [email, setEmail] = React.useState(emailFromUrl || '');
     const [password, setPassword] = React.useState('');
     const [confirmPassword, setConfirmPassword] = React.useState('');
     const [loading, setLoading] = React.useState(false);
 
     const steps = ['Welcome', 'Account', 'Plan'];
+    
+    useEffect(() => {
+        const timer = setTimeout(() => setPageLoading(false), 800);
+        return () => clearTimeout(timer);
+    }, []);
 
     useEffect(() => {
-        gsap.fromTo(containerRef.current,
-            { opacity: 0, y: 20 },
-            {
-                opacity: 1,
-                y: 0,
-                duration: 0.8,
-                ease: 'power3.out',
-                clearProps: 'all'
-            }
-        );
-    }, []);
+        if (!pageLoading && containerRef.current) {
+            gsap.fromTo(containerRef.current,
+                { opacity: 0, y: 20 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    clearProps: 'all'
+                }
+            );
+        }
+    }, [pageLoading, activeStep]);
+
+    if (pageLoading) return <TrialSignupSkeleton />;
 
     const updateUrl = (step: number, plan?: string) => {
         const newParams = new URLSearchParams(searchParams);
@@ -160,21 +172,15 @@ const TrialSignup: React.FC = () => {
     const handleNextStep = async () => {
         setLoading(true);
         try {
-            // Logic to save to Firestore based on step transition
             if (activeStep === 1) {
-                // Step 1 -> 2 (Account creation)
-                // We'll create the user document with email/password here.
-                // In a real app we'd use Firebase Auth, but as requested:
                 await setDoc(doc(db, "users", email), {
                     email,
-                    password, // Warning: Password should be hashed in a production environment
+                    password,
                     plan: selectedPlan,
                     createdAt: new Date().toISOString(),
                     onboardingCompleted: false
                 });
             } else if (activeStep === 2) {
-                // Step 2 -> 3 (Plan confirmed)
-                // Update existing user with plan.
                 await updateDoc(doc(db, "users", email), {
                     plan: selectedPlan
                 });
@@ -312,30 +318,22 @@ const TrialSignup: React.FC = () => {
                             />
                         </Stack>
 
-                        <Typography variant="body2" sx={{ color: '#A1A1AA', mb: 4 }}>
-                            Password must be at least 8 characters long and include numbers.
-                        </Typography>
-
                         <Button
                             fullWidth
                             variant="contained"
                             size="large"
+                            disabled={!email || !password || password !== confirmPassword || loading}
                             onClick={handleNextStep}
-                            disabled={!email || !password || password !== confirmPassword}
-                            sx={{ py: 2, fontSize: '18px', mb: 2 }}
+                            sx={{ py: 2 }}
                         >
-                            Create Account
+                            {loading ? <CircularProgress size={24} /> : 'Continue'}
                         </Button>
-
-                        <Typography variant="body2" sx={{ textAlign: 'center', color: '#A1A1AA' }}>
-                            Already have an account? <span style={{ color: '#FF2D2D', cursor: 'pointer' }}>Sign in</span>
-                        </Typography>
                     </Box>
                 );
 
             case 2:
                 return (
-                    <Box className="step-content">
+                    <Box className="step-content" sx={{ width: '100%' }}>
                         <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, textAlign: 'center', color: '#FFFFFF' }}>
                             Choose your plan.
                         </Typography>
@@ -344,8 +342,7 @@ const TrialSignup: React.FC = () => {
                         </Typography>
 
                         <Grid container spacing={4} sx={{ mb: 6 }}>
-                            {/* Left Side: Plan Selectors */}
-                            <Grid size={{ xs: 12, md: 5 }}>
+                            <Grid item xs={12} md={5}>
                                 <Stack spacing={2}>
                                     {[
                                         { name: 'Starter', price: '$0', sub: '3 months' },
@@ -378,8 +375,7 @@ const TrialSignup: React.FC = () => {
                                 </Stack>
                             </Grid>
 
-                            {/* Right Side: Detailed Feature List (Inspired by Image) */}
-                            <Grid size={{ xs: 12, md: 7 }}>
+                            <Grid item xs={12} md={7}>
                                 <Card sx={{
                                     backgroundColor: '#141414',
                                     border: '1px solid #27272A',
@@ -434,12 +430,13 @@ const TrialSignup: React.FC = () => {
                                         </Button>
 
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                            <Typography variant="button" sx={{ color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
+                                            <Typography variant="button" sx={{ color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }} onClick={() => navigate('/')}>
                                                 Cancel
                                             </Typography>
                                             <Button
                                                 variant="contained"
                                                 onClick={handleNextStep}
+                                                disabled={loading}
                                                 sx={{
                                                     backgroundColor: '#FFFFFF',
                                                     color: '#0A0A0A',
@@ -447,52 +444,17 @@ const TrialSignup: React.FC = () => {
                                                     px: 4,
                                                     py: 1,
                                                     fontWeight: 800,
-                                                    display: 'flex',
-                                                    gap: 1.5,
                                                     '&:hover': { backgroundColor: '#E4E4E7' }
                                                 }}
                                             >
-                                                Start
-                                                <Box sx={{ position: 'relative', display: 'inline-flex' }}>
-                                                    <CircularProgress
-                                                        variant="determinate"
-                                                        value={100}
-                                                        size={22}
-                                                        thickness={6}
-                                                        sx={{ color: '#E4E4E7' }}
-                                                    />
-                                                    <CircularProgress
-                                                        variant="determinate"
-                                                        value={42}
-                                                        size={22}
-                                                        thickness={6}
-                                                        sx={{
-                                                            color: '#0A0A0A',
-                                                            position: 'absolute',
-                                                            left: 0
-                                                        }}
-                                                    />
-                                                    <Typography
-                                                        variant="caption"
-                                                        component="div"
-                                                        sx={{
-                                                            position: 'absolute',
-                                                            top: '50%',
-                                                            left: '50%',
-                                                            transform: 'translate(-50%, -50%)',
-                                                            fontSize: '8px',
-                                                            fontWeight: 900
-                                                        }}
-                                                    >
-                                                        42
-                                                    </Typography>
-                                                </Box>
+                                                {loading ? <CircularProgress size={24} /> : 'Start Free Trial'}
                                             </Button>
                                         </Box>
                                     </Box>
                                 </Card>
                             </Grid>
-                            <Grid size={{ xs: 12 }}>
+
+                            <Grid item xs={12}>
                                 <Box sx={{ mt: 6, mb: 2 }}>
                                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#FFFFFF', mb: 3 }}>
                                         Full Plan Comparison
@@ -506,7 +468,7 @@ const TrialSignup: React.FC = () => {
                                         '&::-webkit-scrollbar': { width: '8px' },
                                         '&::-webkit-scrollbar-thumb': { backgroundColor: '#27272A', borderRadius: '4px' }
                                     }}>
-                                        <Table stickyHeader aria-label="comparison table">
+                                        <Table stickyHeader>
                                             <TableHead>
                                                 <TableRow sx={{ '& th': { backgroundColor: '#1A1A1A', borderBottom: '2px solid #27272A', color: '#A1A1AA', fontWeight: 800 } }}>
                                                     <TableCell sx={{ minWidth: 200 }}>Feature</TableCell>
@@ -538,13 +500,6 @@ const TrialSignup: React.FC = () => {
                                 </Box>
                             </Grid>
                         </Grid>
-
-                        <Box sx={{ mt: 4, backgroundColor: 'rgba(59, 130, 246, 0.1)', p: 2, borderRadius: '8px', mb: 4, display: 'flex', gap: 2, alignItems: 'center', maxWidth: '520px', mx: 'auto' }}>
-                            <Shield size={20} color="#3B82F6" />
-                            <Typography variant="body2" sx={{ color: '#3B82F6', fontWeight: 500 }}>
-                                Secure signup. Cancel anytime before trial ends to avoid charges.
-                            </Typography>
-                        </Box>
                     </Box>
                 );
 
@@ -559,18 +514,16 @@ const TrialSignup: React.FC = () => {
                         <Typography variant="h3" sx={{ fontWeight: 800, mb: 2, color: '#FFFFFF' }}>
                             Welcome to ODI.
                         </Typography>
-                        <Typography variant="h6" sx={{ color: '#A1A1AA', mb: 6, fontWeight: 400 }}>
-                            Your account has been created successfully. Your 3-month free trial starts now!
+                        <Typography variant="h6" sx={{ color: '#A1A1AA', mb: 6 }}>
+                            Your premium experience starts now.
                         </Typography>
-
                         <Button
-                            fullWidth
                             variant="contained"
                             size="large"
                             onClick={() => navigate(`/onboarding?email=${email}`)}
-                            sx={{ py: 2, fontSize: '18px' }}
+                            sx={{ px: 8, py: 2, fontSize: '1.2rem', borderRadius: '30px' }}
                         >
-                            Start Watching
+                            Complete Onboarding
                         </Button>
                     </Box>
                 );
@@ -582,7 +535,6 @@ const TrialSignup: React.FC = () => {
 
     return (
         <Box sx={{ backgroundColor: '#0A0A0A', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            {/* Mini Header */}
             <Box sx={{ p: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography
                     variant="h4"
@@ -629,7 +581,6 @@ const TrialSignup: React.FC = () => {
                     </Box>
                 </Box>
 
-                {/* Footer info */}
                 <Box sx={{ mt: 'auto', pt: 10, textAlign: 'center' }}>
                     <Stack direction="row" spacing={3} justifyContent="center" sx={{ mb: 2 }}>
                         <Typography variant="caption" sx={{ color: '#27272A', cursor: 'pointer', '&:hover': { color: '#A1A1AA' } }}>Privacy</Typography>

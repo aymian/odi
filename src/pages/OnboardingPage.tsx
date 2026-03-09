@@ -37,6 +37,7 @@ import gsap from 'gsap';
 import { db } from '../firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { fetchTMDB, formatActor, formatMovie, searchTMDB } from '../lib/tmdb';
+import { OnboardingSkeleton } from '../components/Skeletons';
 
 const GENRES = [
     'Action', 'Comedy', 'Drama', 'Thriller', 'Horror', 'Sci-Fi',
@@ -646,8 +647,16 @@ const OnboardingPage: React.FC = () => {
         }
     };
 
+    if (loadingMovies) return <OnboardingSkeleton />;
+
     return (
-        <Box sx={{ backgroundColor: '#0A0A0A', minHeight: '100vh', py: 6, color: 'white' }}>
+        <Box sx={{
+            backgroundColor: '#0A0A0A',
+            minHeight: '100vh',
+            color: 'white',
+            pt: 4,
+            pb: 10
+        }}>
             <Container maxWidth="sm">
                 <Box sx={{ mb: 6 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>

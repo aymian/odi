@@ -12,7 +12,7 @@ const skeletonSx = {
 
 export const MovieCardSkeleton = () => (
     <Box sx={{ width: { xs: 180, md: 240 }, mr: 2 }}>
-        <Skeleton variant="rectangular" height={360} sx={skeletonSx} animation="wave" />
+        <Skeleton variant="rectangular" height={360} sx={skeletonSx} animation={false} />
         <Box sx={{ pt: 1 }}>
             <Skeleton width="80%" sx={{ ...skeletonSx, mt: 1 }} />
             <Skeleton width="40%" sx={{ ...skeletonSx, mt: 1 }} />
@@ -53,7 +53,7 @@ export const HeroSkeleton = () => (
                 bgcolor: '#0f0f0f',
                 borderRadius: 0
             }}
-            animation="wave"
+            animation={false}
         />
         <Box sx={{ maxWidth: '640px', width: '100%' }}>
             <Skeleton width="60%" height={80} sx={{ ...skeletonSx, mb: 2 }} />
@@ -83,7 +83,7 @@ export const OnboardingSkeleton = () => (
         <Skeleton width="60%" height={30} sx={{ ...skeletonSx, mx: 'auto', mb: 8 }} />
         <Grid container spacing={2}>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-                <Grid item xs={4} key={i}>
+                <Grid size={4} key={i}>
                     <Skeleton variant="rectangular" width="100%" height={180} sx={skeletonSx} />
                 </Grid>
             ))}
@@ -95,7 +95,7 @@ export const OnboardingSkeleton = () => (
 export const TrialSignupSkeleton = () => (
     <Container maxWidth="lg" sx={{ py: 10 }}>
         <Grid container spacing={6}>
-            <Grid item xs={12} md={5}>
+            <Grid size={{ xs: 12, md: 5 }}>
                 <Skeleton width="70%" height={50} sx={{ ...skeletonSx, mb: 2 }} />
                 <Skeleton width="90%" height={25} sx={{ ...skeletonSx, mb: 6 }} />
                 <Stack spacing={2}>
@@ -104,7 +104,7 @@ export const TrialSignupSkeleton = () => (
                     ))}
                 </Stack>
             </Grid>
-            <Grid item xs={12} md={7}>
+            <Grid size={{ xs: 12, md: 7 }}>
                 <Skeleton variant="rectangular" width="100%" height={500} sx={skeletonSx} />
             </Grid>
         </Grid>
